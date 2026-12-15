@@ -11,77 +11,77 @@ datasource db {
   provider = "postgresql"
 }
 
-model Usuario {
-  id        Int        @id @default(autoincrement())
-  name    String
-  email     String     @unique
-  password  String
-  role Rol @default(USUARIO)
-  prestamos Prestamo[]
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(USER)
+  loans    Loan[]
 }
 
-model Cliente {
-  id        Int        @id @default(autoincrement())
-  name    String
-  cedula    String
-  telefono  String
-  direccion String
-  prestamos Prestamo[]
+model Client {
+  id         Int    @id @default(autoincrement())
+  name       String
+  nationalId String
+  phone      String
+  address    String
+  loans      Loan[]
 }
 
-model Prestamo {
-  id             Int      @id @default(autoincrement())
-  monto          Decimal
-  interes        Float
-  cantidadCuotas Int
-  frecuenciaPago String
-  fechaInicio    DateTime
-  fechaFin       DateTime
-  cuotas         Cuota[]
-  estado EstadoPrestamo @default(ACTIVO)
+model Loan {
+  id               Int           @id @default(autoincrement())
+  amount           Decimal
+  interestRate     Float
+  installmentCount Int
+  paymentFrequency String
+  startDate        DateTime
+  endDate          DateTime
+  installments     Installment[]
+  status           LoanStatus    @default(ACTIVE)
 
-  usuarioId Int
-  usuario   Usuario @relation(references: [id], fields: [usuarioId])
+  userId Int
+  user   User @relation(references: [id], fields: [userId])
 
-  clienteId Int
-  cliente   Cliente @relation(references: [id], fields: [clienteId])
+  clientId Int
+  client   Client @relation(references: [id], fields: [clientId])
 }
 
-model Cuota {
-  id             Int     @id @default(autoincrement())
-  monto          Decimal
-  montoPagado    Decimal
-  montoPendiente Decimal
-  estado         EstadoCuota @default(PENDIENTE)
-  pagos          Pago[]
+model Installment {
+  id            Int               @id @default(autoincrement())
+  amount        Decimal
+  paidAmount    Decimal
+  pendingAmount Decimal
+  status        InstallmentStatus @default(PENDING)
+  payments      Payment[]
 
-  prestamoId Int
-  prestamo   Prestamo @relation(references: [id], fields: [prestamoId])
+  loanId Int
+  loan   Loan @relation(references: [id], fields: [loanId])
 }
 
-model Pago {
-  id    Int      @id @default(autoincrement())
-  monto Decimal
-  fecha DateTime
+model Payment {
+  id     Int      @id @default(autoincrement())
+  amount Decimal
+  date   DateTime
 
-  cuotaId Int
-  cuota   Cuota @relation(references: [id], fields: [cuotaId])
+  installmentId Int
+  installment   Installment @relation(references: [id], fields: [installmentId])
 }
 
-enum EstadoPrestamo {
-  ACTIVO
-  COMPLETADO
-  VENCIDO
-  CANCELADO
+enum LoanStatus {
+  ACTIVE
+  COMPLETED
+  OVERDUE
+  CANCELLED
 }
 
-enum EstadoCuota {
-  PENDIENTE
-  PAGADA
-  VENCIDA
+enum InstallmentStatus {
+  PENDING
+  PAID
+  OVERDUE
 }
 
-enum Rol {
+enum Role {
   ADMIN
-  USUARIO
+  USER
 }
