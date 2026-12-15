@@ -1,80 +1,80 @@
 import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
-import prisma from "../../src/db.js";
+import prisma from "../../src/prisma.js";
 
-let usuario;
+let user;
 
-describe("POST /auth/registro", () => {
-  it("deberia registrar el usuario correctamente", async () => {
-    const res = await request(app).post("/auth/registro").send({
+describe("POST /auth/register", () => {
+  it("should register the user successfully", async () => {
+    const res = await request(app).post("/auth/register").send({
       name: "test",
       email: "test-me@test.com",
       password: "12345",
-      role: "USUARIO",
+      role: "USER",
     });
 
-    usuario = res.body;
+    user = res.body;
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
-      id: usuario.id,
-      name: usuario.name,
-      email: usuario.email,
-      role: usuario.role,
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
     });
   });
 
-  it("deberia rechazar un email duplicado", async () => {
-    await request(app).post("/auth/registro").send({
+  it("should reject a duplicate email", async () => {
+    await request(app).post("/auth/register").send({
       name: "test",
       email: "test-me@test.com",
       password: "12345",
-      role: "USUARIO",
+      role: "USER",
     });
 
-    const res = await request(app).post("/auth/registro").send({
-      name: "otro usuario",
+    const res = await request(app).post("/auth/register").send({
+      name: "otro user",
       email: "test-me@test.com",
       password: "12345",
-      role: "USUARIO",
+      role: "USER",
     });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
 
-    await prisma.usuario.deleteMany({
+    await prisma.user.deleteMany({
       where: { email: "test-me@test.com" },
     });
   });
 
-  it("deberia rechazar un usuario sin name", async () => {
-    const res = await request(app).post("/auth/registro").send({
+  it("should reject a user without name", async () => {
+    const res = await request(app).post("/auth/register").send({
       email: "test-sin-name@test.com",
       password: "12345",
-      role: "USUARIO",
+      role: "USER",
     });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar un usuario sin email", async () => {
-    const res = await request(app).post("/auth/registro").send({
+  it("should reject a user without email", async () => {
+    const res = await request(app).post("/auth/register").send({
       name: "test",
       password: "12345",
-      role: "USUARIO",
+      role: "USER",
     });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar un usuario sin password", async () => {
-    const res = await request(app).post("/auth/registro").send({
+  it("should reject a user without password", async () => {
+    const res = await request(app).post("/auth/register").send({
       name: "test",
       email: "test-sin-password@test.com",
-      role: "USUARIO",
+      role: "USER",
     });
 
     expect(res.status).toBe(400);
@@ -82,7 +82,7 @@ describe("POST /auth/registro", () => {
   });
 
   afterAll(async () => {
-    await prisma.usuario.deleteMany({
+    await prisma.user.deleteMany({
       where: {
         email: {
           in: [

@@ -7,30 +7,30 @@ const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rolee: "USUARIO",
+    role: "USER",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
 );
 
-describe("GET /prestamos", () => {
-  it("deberia devolver todos los prestamos", async () => {
+describe("GET /loans", () => {
+  it("should return all loans", async () => {
     const res = await request(app)
-      .get("/prestamos")
+      .get("/loans")
       .set("Authorization", `Bearer ${token}`);
     expect(res.status).toBe(200);
     expect(res.body).toBeInstanceOf(Array);
   });
 
-  it("deberia rechazar peticion sin token", async () => {
-    const res = await request(app).get("/prestamos");
+  it("should reject request without a token", async () => {
+    const res = await request(app).get("/loans");
     expect(res.status).toBe(401);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con token invalido", async () => {
+  it("should reject request with an invalid token", async () => {
     const res = await request(app)
-      .get("/prestamos")
+      .get("/loans")
       .set("Authorization", `Bearer token-falsisimo`);
     expect(res.status).toBe(401);
     expect(res.body).toHaveProperty("error");

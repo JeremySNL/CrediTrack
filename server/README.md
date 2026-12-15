@@ -1,10 +1,10 @@
 # CrediTrack
 
-CrediTrack es una API REST dedicada a administrar préstamos informales, facilitando el trabajo de los prestamistas de la calle.
+CrediTrack is a REST API for managing informal loans, designed to make the work of street lenders easier.
 
-La API permite gestionar usuarios, clientes, préstamos, cuotas y pagos, manteniendo un registro organizado de las operaciones realizadas.
+The API lets you manage users, clients, loans, installments and payments, keeping an organized record of every operation.
 
-## Tecnologías
+## Technologies
 
 * Node.js
 * Express
@@ -14,182 +14,182 @@ La API permite gestionar usuarios, clientes, préstamos, cuotas y pagos, manteni
 * Jest
 * Supertest
 
-## Modelos
+## Models
 
-### Usuario
+### User
 
-Representa al usuario del sistema, es decir, la persona que administra los préstamos.
+Represents the system user, that is, the person who manages the loans.
 
-Un usuario puede tener múltiples préstamos.
+A user can have multiple loans.
 
-### Cliente
+### Client
 
-Representa a la persona que recibe un préstamo.
+Represents the person who receives a loan.
 
-Un cliente puede tener múltiples préstamos.
+A client can have multiple loans.
 
-### Préstamo
+### Loan
 
-Representa el dinero prestado a un cliente.
+Represents the money lent to a client.
 
-Un préstamo pertenece a un usuario y a un cliente, y puede tener múltiples cuotas.
+A loan belongs to a user and a client, and can have multiple installments.
 
-### Cuota
+### Installment
 
-Representa una parte del préstamo que debe ser pagada en una fecha determinada.
+Represents a part of the loan that must be paid on a given date.
 
-Una cuota pertenece a un préstamo y puede tener múltiples pagos.
+An installment belongs to a loan and can have multiple payments.
 
-### Pago
+### Payment
 
-Representa un pago realizado por el cliente. Permite registrar pagos completos o parciales de una cuota.
+Represents a payment made by the client. It allows recording full or partial payments of an installment.
 
-## Relaciones
+## Relationships
 
 ```text
-Usuario 1 ─────── N Préstamos
-Cliente 1 ─────── N Préstamos
-Préstamo 1 ─────── N Cuotas
-Cuota 1 ────────── N Pagos
+User 1 ─────────── N Loans
+Client 1 ───────── N Loans
+Loan 1 ─────────── N Installments
+Installment 1 ──── N Payments
 ```
 
 ## Endpoints
 
-### Usuarios / Autenticación
+### Users / Authentication
 
-| Método | Endpoint         | Descripción                 | Acceso  |
-| ------ | ---------------- | --------------------------- | ------- |
-| POST   | `/auth/register` | Registrar usuario           | Público |
-| POST   | `/auth/login`    | Iniciar sesión              | Público |
-| GET    | `/auth/me`       | Obtener usuario autenticado | Usuario |
+| Method | Endpoint         | Description            | Access |
+| ------ | ---------------- | ---------------------- | ------ |
+| POST   | `/auth/register` | Register a user        | Public |
+| POST   | `/auth/login`    | Log in                 | Public |
+| GET    | `/auth/me`       | Get the authenticated user | User |
 
-### Clientes
+### Clients
 
-| Método | Endpoint        | Descripción                | Acceso  |
-| ------ | --------------- | -------------------------- | ------- |
-| GET    | `/clientes`     | Obtener todos los clientes | Usuario |
-| GET    | `/clientes/:id` | Obtener un cliente         | Usuario |
-| POST   | `/clientes`     | Registrar cliente          | Usuario |
-| PUT    | `/clientes/:id` | Actualizar cliente         | Usuario |
-| DELETE | `/clientes/:id` | Eliminar cliente           | Usuario |
+| Method | Endpoint       | Description        | Access |
+| ------ | -------------- | ------------------ | ------ |
+| GET    | `/clients`     | Get all clients    | User   |
+| GET    | `/clients/:id` | Get a client       | User   |
+| POST   | `/clients`     | Create a client    | User   |
+| PUT    | `/clients/:id` | Update a client    | User   |
+| DELETE | `/clients/:id` | Delete a client    | User   |
 
-### Préstamos
+### Loans
 
-| Método | Endpoint         | Descripción         | Acceso  |
-| ------ | ---------------- | ------------------- | ------- |
-| GET    | `/prestamos`     | Obtener préstamos   | Usuario |
-| GET    | `/prestamos/:id` | Obtener un préstamo | Usuario |
-| POST   | `/prestamos`     | Crear préstamo      | Usuario |
-| PUT    | `/prestamos/:id` | Actualizar préstamo | Usuario |
-| DELETE | `/prestamos/:id` | Eliminar préstamo   | Usuario |
+| Method | Endpoint     | Description     | Access |
+| ------ | ------------ | --------------- | ------ |
+| GET    | `/loans`     | Get all loans   | User   |
+| GET    | `/loans/:id` | Get a loan      | User   |
+| POST   | `/loans`     | Create a loan   | User   |
+| PUT    | `/loans/:id` | Update a loan   | User   |
+| DELETE | `/loans/:id` | Delete a loan   | User   |
 
-### Cuotas
+### Installments
 
-| Método | Endpoint                | Descripción                   | Acceso  |
-| ------ | ----------------------- | ----------------------------- | ------- |
-| GET    | `/prestamos/:id/cuotas` | Obtener cuotas de un préstamo | Usuario |
-| GET    | `/cuotas/:id`           | Obtener una cuota             | Usuario |
-| PUT    | `/cuotas/:id`           | Actualizar una cuota          | Usuario |
+| Method | Endpoint                  | Description                       | Access |
+| ------ | ------------------------- | --------------------------------- | ------ |
+| GET    | `/loans/:id/installments` | Get the installments of a loan    | User   |
+| GET    | `/installments/:id`       | Get an installment                | User   |
+| PUT    | `/installments/:id`       | Update an installment             | User   |
 
-### Pagos
+### Payments
 
-| Método | Endpoint            | Descripción                | Acceso  |
-| ------ | ------------------- | -------------------------- | ------- |
-| GET    | `/cuotas/:id/pagos` | Obtener pagos de una cuota | Usuario |
-| GET    | `/pagos/:id`        | Obtener un pago            | Usuario |
-| POST   | `/cuotas/:id/pagos` | Registrar un pago          | Usuario |
-| PUT    | `/pagos/:id`        | Actualizar un pago         | Usuario |
-| DELETE | `/pagos/:id`        | Eliminar un pago           | Usuario |
+| Method | Endpoint                     | Description                         | Access |
+| ------ | ---------------------------- | ----------------------------------- | ------ |
+| GET    | `/installments/:id/payments` | Get the payments of an installment  | User   |
+| GET    | `/payments/:id`              | Get a payment                       | User   |
+| POST   | `/installments/:id/payments` | Register a payment                  | User   |
+| PUT    | `/payments/:id`              | Update a payment                    | User   |
+| DELETE | `/payments/:id`              | Delete a payment                    | User   |
 
-## Autenticación
+## Authentication
 
-La API utiliza JWT para autenticar a los usuarios.
+The API uses JWT to authenticate users.
 
-Los endpoints protegidos requieren enviar el token mediante el header:
+Protected endpoints require the token in the header:
 
 ```text
 Authorization: Bearer <token>
 ```
 
-## Ejemplo del flujo
+## Example flow
 
-Un flujo normal dentro de CrediTrack sería:
-
-```text
-1. El usuario se registra
-        ↓
-2. Inicia sesión
-        ↓
-3. Registra un cliente
-        ↓
-4. Crea un préstamo para el cliente
-        ↓
-5. El préstamo genera sus cuotas
-        ↓
-6. El cliente realiza un pago
-        ↓
-7. El pago se registra en la cuota
-        ↓
-8. La cuota actualiza su estado
-        ↓
-9. Cuando todas las cuotas están pagadas,
-   el préstamo pasa a estado completado
-```
-
-## Estados
-
-### Préstamo
+A typical flow in CrediTrack looks like this:
 
 ```text
-ACTIVO
-COMPLETADO
-VENCIDO
-CANCELADO
+1. The user registers
+        ↓
+2. Logs in
+        ↓
+3. Creates a client
+        ↓
+4. Creates a loan for the client
+        ↓
+5. The loan generates its installments
+        ↓
+6. The client makes a payment
+        ↓
+7. The payment is recorded on the installment
+        ↓
+8. The installment updates its status
+        ↓
+9. When all installments are paid,
+   the loan becomes completed
 ```
 
-### Cuota
+## Statuses
+
+### Loan
 
 ```text
-PENDIENTE
-PAGADA
-VENCIDA
+ACTIVE
+COMPLETED
+OVERDUE
+CANCELLED
 ```
 
-## Instalación
+### Installment
 
-Clonar el repositorio:
+```text
+PENDING
+PAID
+OVERDUE
+```
+
+## Installation
+
+Clone the repository:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone <REPOSITORY_URL>
 cd CrediTrack
 ```
 
-Instalar las dependencias:
+Install the dependencies:
 
 ```bash
 npm install
 ```
 
-Configurar las variables de entorno en `.env`:
+Set the environment variables in `.env`:
 
 ```env
-DATABASE_URL="postgresql://usuario:password@host:puerto/database"
-JWT_SECRET="tu_secreto"
+DATABASE_URL="postgresql://user:password@host:port/database"
+JWT_SECRET="your_secret"
 PORT=3000
 ```
 
-Ejecutar las migraciones:
+Run the migrations:
 
 ```bash
 npx prisma migrate dev
 ```
 
-Iniciar el servidor:
+Start the server:
 
 ```bash
 npm run dev
 ```
 
-## Autor
+## Author
 
-Proyecto desarrollado como práctica de Programación Aplicada 2.
+Project developed as a practice for Applied Programming 2.

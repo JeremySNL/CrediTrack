@@ -2,120 +2,120 @@ import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
 import jwt from "jsonwebtoken";
-import prisma from "../../src/db.js";
+import prisma from "../../src/prisma.js";
 
-let cliente;
+let client;
 
 const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    role: "USUARIO",
+    role: "USER",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
 );
 
-describe("PUT /clientes/:id", () => {
+describe("PUT /clients/:id", () => {
   beforeAll(async () => {
-    cliente = await prisma.cliente.create({
+    client = await prisma.client.create({
       data: {
-        name: "Cliente Test",
-        cedula: "40228583528",
-        telefono: "8093930000",
-        direccion: "Direccion Test",
+        name: "Client Test",
+        nationalId: "40228583528",
+        phone: "8093930000",
+        address: "Address Test",
       },
     });
   });
 
-  it("deberia actualizar el cliente correctamente", async () => {
+  it("should update the client successfully", async () => {
     const res = await request(app)
-      .put(`/clientes/${cliente.id}`)
+      .put(`/clients/${client.id}`)
       .set("Authorization", `Bearer ${token}`)
       .send({
-        name: "Cliente Actualizado",
-        cedula: "40228583528",
-        telefono: "8093930000",
-        direccion: "Direccion Actualizada",
+        name: "Client Actualizado",
+        nationalId: "40228583528",
+        phone: "8093930000",
+        address: "Address Actualizada",
       });
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      id: cliente.id,
-      name: "Cliente Actualizado",
+      id: client.id,
+      name: "Client Actualizado",
     });
   });
 
-  it("deberia rechazar un cliente inexistente", async () => {
+  it("should reject a nonexistent client", async () => {
     const res = await request(app)
-      .put("/clientes/999999")
+      .put("/clients/999999")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        name: "Cliente Actualizado",
-        cedula: "40228583528",
-        telefono: "8093930000",
-        direccion: "Direccion Actualizada",
+        name: "Client Actualizado",
+        nationalId: "40228583528",
+        phone: "8093930000",
+        address: "Address Actualizada",
       });
 
     expect(res.status).toBe(404);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con id negativo o cero", async () => {
+  it("should reject request with a negative or zero id", async () => {
     const res = await request(app)
-      .put("/clientes/-1")
+      .put("/clients/-1")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        name: "Cliente Actualizado",
+        name: "Client Actualizado",
       });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con id no numerico", async () => {
+  it("should reject request with a non-numeric id", async () => {
     const res = await request(app)
-      .put("/clientes/asdasdad")
+      .put("/clients/asdasdad")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        name: "Cliente Actualizado",
+        name: "Client Actualizado",
       });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con datos invalidos", async () => {
+  it("should reject request with invalid data", async () => {
     const res = await request(app)
-      .put(`/clientes/${cliente.id}`)
+      .put(`/clients/${client.id}`)
       .set("Authorization", `Bearer ${token}`)
       .send({
-        cedula: "40228583528",
-        telefono: "8093930000",
-        direccion: "Direccion Actualizada",
+        nationalId: "40228583528",
+        phone: "8093930000",
+        address: "Address Actualizada",
       });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion sin token", async () => {
+  it("should reject request without a token", async () => {
     const res = await request(app)
-      .put(`/clientes/${cliente.id}`)
+      .put(`/clients/${client.id}`)
       .send({
-        name: "Cliente Actualizado",
+        name: "Client Actualizado",
       });
 
     expect(res.status).toBe(401);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con token invalido", async () => {
+  it("should reject request with an invalid token", async () => {
     const res = await request(app)
-      .put(`/clientes/${cliente.id}`)
+      .put(`/clients/${client.id}`)
       .set("Authorization", `Bearer token`)
       .send({
-        name: "Cliente Actualizado",
+        name: "Client Actualizado",
       });
 
     expect(res.status).toBe(401);
@@ -123,10 +123,10 @@ describe("PUT /clientes/:id", () => {
   });
 
   afterAll(async () => {
-    if (cliente) {
-      await prisma.cliente.delete({
+    if (client) {
+      await prisma.client.delete({
         where: {
-          id: cliente.id,
+          id: client.id,
         },
       });
     }

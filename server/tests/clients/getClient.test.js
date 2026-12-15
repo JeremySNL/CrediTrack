@@ -2,84 +2,84 @@ import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
 import jwt from "jsonwebtoken";
-import prisma from "../../src/db.js";
+import prisma from "../../src/prisma.js";
 
-let cliente;
+let client;
 
 const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rolee: "USUARIO",
+    role: "USER",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
 );
 
-describe("GET /clientes/:id", () => {
+describe("GET /clients/:id", () => {
   beforeAll(async () => {
-    cliente = await prisma.cliente.create({
+    client = await prisma.client.create({
       data: {
         name: "Test",
-        cedula: "40228583528",
-        telefono: "8093930000",
-        direccion: "Olegario tenares #3",
+        nationalId: "40228583528",
+        phone: "8093930000",
+        address: "Olegario tenares #3",
       },
     });
   });
 
-  it("deberia devolver el cliente solicitado", async () => {
+  it("should return the requested client", async () => {
     const res = await request(app)
-      .get(`/clientes/${cliente.id}`)
+      .get(`/clients/${client.id}`)
       .set("Authorization", `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject(cliente);
+    expect(res.body).toMatchObject(client);
   });
 
-  it("deberia rechazar un cliente que no existe", async () => {
+  it("should reject a client that does not exist", async () => {
     const res = await request(app)
-      .get("/clientes/999999")
+      .get("/clients/999999")
       .set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(404);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con id negativo o cero", async () => {
+  it("should reject request with a negative or zero id", async () => {
     const res = await request(app)
-      .get(`/clientes/-1`)
+      .get(`/clients/-1`)
       .set("Authorization", `Bearer ${token}`);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con id no numerico", async () => {
+  it("should reject request with a non-numeric id", async () => {
     const res = await request(app)
-      .get(`/clientes/asdasdad`)
+      .get(`/clients/asdasdad`)
       .set("Authorization", `Bearer ${token}`);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion sin token", async () => {
-    const res = await request(app).get(`/clientes/${cliente.id}`);
+  it("should reject request without a token", async () => {
+    const res = await request(app).get(`/clients/${client.id}`);
     expect(res.status).toBe(401);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar peticion con token invalido", async () => {
+  it("should reject request with an invalid token", async () => {
     const res = await request(app)
-      .get(`/clientes/${cliente.id}`)
+      .get(`/clients/${client.id}`)
       .set("Authorization", `Bearer token`);
     expect(res.status).toBe(401);
     expect(res.body).toHaveProperty("error");
   });
 
   afterAll(async () => {
-    if (cliente) {
-      await prisma.cliente.delete({
+    if (client) {
+      await prisma.client.delete({
         where: {
-          id: cliente.id,
+          id: client.id,
         },
       });
     }

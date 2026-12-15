@@ -1,30 +1,30 @@
 import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
-import prisma from "../../src/db.js";
+import prisma from "../../src/prisma.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-let usuario;
+let user;
 const password = "123456";
 
 describe("POST /auth/login", () => {
   beforeAll(async () => {
     const hash = await bcrypt.hash(password, 10);
 
-    usuario = await prisma.usuario.create({
+    user = await prisma.user.create({
       data: {
-        name: "Usuario Test",
+        name: "User Test",
         email: "test-me@test.com",
         password: hash,
-        role: "USUARIO",
+        role: "USER",
       },
     });
   });
 
-  it("deberia logearse correctamente", async () => {
+  it("should log in successfully", async () => {
     const res = await request(app).post("/auth/login").send({
-      email: usuario.email,
+      email: user.email,
       password: password,
     });
 
@@ -35,13 +35,13 @@ describe("POST /auth/login", () => {
     const decoded = jwt.verify(res.body.token, process.env.JWT_SECRET);
 
     expect(decoded).toMatchObject({
-      id: usuario.id,
-      email: usuario.email,
-      role: usuario.role,
+      id: user.id,
+      email: user.email,
+      role: user.role,
     });
   });
 
-  it("deberia rechazar login sin email", async () => {
+  it("should reject login without email", async () => {
     const res = await request(app).post("/auth/login").send({
       password: password,
     });
@@ -50,18 +50,18 @@ describe("POST /auth/login", () => {
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar login sin password", async () => {
+  it("should reject login without password", async () => {
     const res = await request(app).post("/auth/login").send({
-      email: usuario.email,
+      email: user.email,
     });
 
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar una password incorrecta", async () => {
+  it("should reject an incorrect password", async () => {
     const res = await request(app).post("/auth/login").send({
-      email: usuario.email,
+      email: user.email,
       password: "contraseña-incorrecta",
     });
 
@@ -69,7 +69,7 @@ describe("POST /auth/login", () => {
     expect(res.body).toHaveProperty("error");
   });
 
-  it("deberia rechazar un email inexistente", async () => {
+  it("should reject a nonexistent email", async () => {
     const res = await request(app).post("/auth/login").send({
       email: "no-existe@test.com",
       password: password,
@@ -80,10 +80,10 @@ describe("POST /auth/login", () => {
   });
 
   afterAll(async () => {
-    if (usuario) {
-      await prisma.usuario.delete({
+    if (user) {
+      await prisma.user.delete({
         where: {
-          id: usuario.id,
+          id: user.id,
         },
       });
     }
