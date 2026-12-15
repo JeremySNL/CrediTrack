@@ -1,27 +1,20 @@
 import jwt from "jsonwebtoken";
+import { AppError } from "../utils/AppError.js";
 
-export const verificarToken = (req, res, next) => {
+export const verifyToken = (req, res, next) => {
   const authHeader = req.headers["authorization"];
 
   if (!authHeader) {
-    return res.status(401).json({
-      error: "Token requerido"
-    });
+    throw new AppError(401, "Token required");
   }
 
   const token = authHeader.split(" ")[1];
 
   try {
-    req.usuario = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
-    next();
-
-  } catch (error) {
-    return res.status(401).json({
-      error: "Token inválido o expirado"
-    });
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    throw new AppError(401, "Invalid or expired token");
   }
+
+  next();
 };
