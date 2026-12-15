@@ -14,10 +14,10 @@ describe("POST /auth/login", () => {
 
     usuario = await prisma.usuario.create({
       data: {
-        nombre: "Usuario Test",
+        name: "Usuario Test",
         email: "test-me@test.com",
         password: hash,
-        rol: "USUARIO",
+        role: "USUARIO",
       },
     });
   });
@@ -37,7 +37,7 @@ describe("POST /auth/login", () => {
     expect(decoded).toMatchObject({
       id: usuario.id,
       email: usuario.email,
-      rol: usuario.rol,
+      role: usuario.role,
     });
   });
 

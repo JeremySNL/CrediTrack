@@ -7,7 +7,7 @@ const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rol: "USUARIO",
+    rolee: "USUARIO",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },

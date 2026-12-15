@@ -10,7 +10,7 @@ const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rol: "USUARIO",
+    rolee: "USUARIO",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
@@ -20,7 +20,7 @@ describe("GET /clientes/:id", () => {
   beforeAll(async () => {
     cliente = await prisma.cliente.create({
       data: {
-        nombre: "Test",
+        name: "Test",
         cedula: "40228583528",
         telefono: "8093930000",
         direccion: "Olegario tenares #3",

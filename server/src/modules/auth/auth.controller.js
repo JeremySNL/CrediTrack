@@ -1,13 +1,13 @@
-import prisma from "../db.js";
+import prisma from "../../prisma.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { Rol } from "@prisma/client";
 
-export const registrar = async (req, res) => {
+const registrar = async (req, res) => {
   try {
-    const { nombre, email, password, rol } = req.body;
+    const { name, email, password, role } = req.body;
 
-    if (!nombre) {
+    if (!name) {
       return res.status(400).json({
         error: "Nombre requerido",
       });
@@ -22,7 +22,7 @@ export const registrar = async (req, res) => {
         error: "Password requerido",
       });
     }
-    if (rol && !Object.values(Rol).includes(rol)) {
+    if (role && !Object.values(Rol).includes(role)) {
       return res.status(400).json({
         error: "Rol invalido",
       });
@@ -42,18 +42,18 @@ export const registrar = async (req, res) => {
 
     const usuario = await prisma.usuario.create({
       data: {
-        nombre,
+        name,
         email,
         password: hash,
-        rol,
+        role,
       },
     });
 
     res.status(201).json({
       id: usuario.id,
-      nombre: usuario.nombre,
+      name: usuario.name,
       email: usuario.email,
-      rol: usuario.rol,
+      role: usuario.role,
     });
   } catch (error) {
     res.status(500).json({ error: "Error al registrar un usuario" });
@@ -61,7 +61,7 @@ export const registrar = async (req, res) => {
   }
 };
 
-export const login = async (req, res) => {
+const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -98,7 +98,7 @@ export const login = async (req, res) => {
       {
         id: usuario.id,
         email: usuario.email,
-        rol: usuario.rol,
+        role: usuario.role,
       },
       process.env.JWT_SECRET,
       { expiresIn: "24h" },
@@ -111,7 +111,7 @@ export const login = async (req, res) => {
   }
 };
 
-export const getMe = async (req, res) => {
+const getMe = async (req, res) => {
   const authHeader = req.headers["authorization"];
 
   if (!authHeader) {
@@ -132,3 +132,5 @@ export const getMe = async (req, res) => {
     });
   }
 };
+
+export { registrar, login, getMe };

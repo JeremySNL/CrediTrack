@@ -14,15 +14,15 @@ describe("GET /auth/me", () => {
 
     usuario = await prisma.usuario.create({
       data: {
-        nombre: "Usuario Test",
+        name: "Usuario Test",
         email: "test-me@test.com",
         password: hash,
-        rol: "USUARIO",
+        role: "USUARIO",
       },
     });
 
     token = jwt.sign(
-      { id: usuario.id, email: usuario.email, rol: usuario.rol },
+      { id: usuario.id, email: usuario.email, role: usuario.role },
       process.env.JWT_SECRET,
       { expiresIn: "24h" },
     );
@@ -36,7 +36,7 @@ describe("GET /auth/me", () => {
     expect(res.body).toMatchObject({
       id: usuario.id,
       email: usuario.email,
-      rol: usuario.rol,
+      role: usuario.role,
     });
   });
 

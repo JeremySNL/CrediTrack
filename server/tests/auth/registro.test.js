@@ -8,10 +8,10 @@ let usuario;
 describe("POST /auth/registro", () => {
   it("deberia registrar el usuario correctamente", async () => {
     const res = await request(app).post("/auth/registro").send({
-      nombre: "test",
+      name: "test",
       email: "test-me@test.com",
       password: "12345",
-      rol: "USUARIO",
+      role: "USUARIO",
     });
 
     usuario = res.body;
@@ -19,25 +19,25 @@ describe("POST /auth/registro", () => {
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       id: usuario.id,
-      nombre: usuario.nombre,
+      name: usuario.name,
       email: usuario.email,
-      rol: usuario.rol,
+      role: usuario.role,
     });
   });
 
   it("deberia rechazar un email duplicado", async () => {
     await request(app).post("/auth/registro").send({
-      nombre: "test",
+      name: "test",
       email: "test-me@test.com",
       password: "12345",
-      rol: "USUARIO",
+      role: "USUARIO",
     });
 
     const res = await request(app).post("/auth/registro").send({
-      nombre: "otro usuario",
+      name: "otro usuario",
       email: "test-me@test.com",
       password: "12345",
-      rol: "USUARIO",
+      role: "USUARIO",
     });
 
     expect(res.status).toBe(400);
@@ -48,11 +48,11 @@ describe("POST /auth/registro", () => {
     });
   });
 
-  it("deberia rechazar un usuario sin nombre", async () => {
+  it("deberia rechazar un usuario sin name", async () => {
     const res = await request(app).post("/auth/registro").send({
-      email: "test-sin-nombre@test.com",
+      email: "test-sin-name@test.com",
       password: "12345",
-      rol: "USUARIO",
+      role: "USUARIO",
     });
 
     expect(res.status).toBe(400);
@@ -61,9 +61,9 @@ describe("POST /auth/registro", () => {
 
   it("deberia rechazar un usuario sin email", async () => {
     const res = await request(app).post("/auth/registro").send({
-      nombre: "test",
+      name: "test",
       password: "12345",
-      rol: "USUARIO",
+      role: "USUARIO",
     });
 
     expect(res.status).toBe(400);
@@ -72,9 +72,9 @@ describe("POST /auth/registro", () => {
 
   it("deberia rechazar un usuario sin password", async () => {
     const res = await request(app).post("/auth/registro").send({
-      nombre: "test",
+      name: "test",
       email: "test-sin-password@test.com",
-      rol: "USUARIO",
+      role: "USUARIO",
     });
 
     expect(res.status).toBe(400);
@@ -88,7 +88,7 @@ describe("POST /auth/registro", () => {
           in: [
             "test-me@test.com",
             "test-sin-password@test.com",
-            "test-sin-nombre@test.com",
+            "test-sin-name@test.com",
           ],
         },
       },

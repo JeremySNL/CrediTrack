@@ -10,7 +10,7 @@ const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rol: "USUARIO",
+    roleee: "USUARIO",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
@@ -19,7 +19,7 @@ const token = jwt.sign(
 describe("POST /clientes", () => {
   it("deberia crear el cliente correctamente", async () => {
     const data = {
-      nombre: "Cliente Test",
+      name: "Cliente Test",
       cedula: "40228583528",
       telefono: "8093930000",
       direccion: "Direccion Test",
@@ -36,7 +36,7 @@ describe("POST /clientes", () => {
     expect(res.body).toMatchObject(data);
   });
 
-  it("deberia rechazar un cliente sin nombre", async () => {
+  it("deberia rechazar un cliente sin name", async () => {
     const res = await request(app)
       .post("/clientes")
       .set("Authorization", `Bearer ${token}`)
@@ -55,7 +55,7 @@ describe("POST /clientes", () => {
       .post("/clientes")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Test",
+        name: "Cliente Test",
         telefono: "8093930000",
         direccion: "Direccion Test",
       });
@@ -69,7 +69,7 @@ describe("POST /clientes", () => {
       .post("/clientes")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Test",
+        name: "Cliente Test",
         cedula: "40228583528",
         direccion: "Direccion Test",
       });
@@ -83,7 +83,7 @@ describe("POST /clientes", () => {
       .post("/clientes")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Test",
+        name: "Cliente Test",
         cedula: "40228583528",
         telefono: "8093930000",
       });
@@ -94,7 +94,7 @@ describe("POST /clientes", () => {
 
   it("deberia rechazar peticion sin token", async () => {
     const res = await request(app).post("/clientes").send({
-      nombre: "Cliente Test",
+      name: "Cliente Test",
       cedula: "40228583528",
       telefono: "8093930000",
       direccion: "Direccion Test",
@@ -109,7 +109,7 @@ describe("POST /clientes", () => {
       .post("/clientes")
       .set("Authorization", `Bearer token`)
       .send({
-        nombre: "Cliente Test",
+        name: "Cliente Test",
         cedula: "40228583528",
         telefono: "8093930000",
         direccion: "Direccion Test",

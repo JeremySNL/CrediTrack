@@ -10,7 +10,7 @@ const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rol: "USUARIO",
+    role: "USUARIO",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
@@ -20,7 +20,7 @@ describe("PUT /clientes/:id", () => {
   beforeAll(async () => {
     cliente = await prisma.cliente.create({
       data: {
-        nombre: "Cliente Test",
+        name: "Cliente Test",
         cedula: "40228583528",
         telefono: "8093930000",
         direccion: "Direccion Test",
@@ -33,7 +33,7 @@ describe("PUT /clientes/:id", () => {
       .put(`/clientes/${cliente.id}`)
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Actualizado",
+        name: "Cliente Actualizado",
         cedula: "40228583528",
         telefono: "8093930000",
         direccion: "Direccion Actualizada",
@@ -42,7 +42,7 @@ describe("PUT /clientes/:id", () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
       id: cliente.id,
-      nombre: "Cliente Actualizado",
+      name: "Cliente Actualizado",
     });
   });
 
@@ -51,7 +51,7 @@ describe("PUT /clientes/:id", () => {
       .put("/clientes/999999")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Actualizado",
+        name: "Cliente Actualizado",
         cedula: "40228583528",
         telefono: "8093930000",
         direccion: "Direccion Actualizada",
@@ -66,7 +66,7 @@ describe("PUT /clientes/:id", () => {
       .put("/clientes/-1")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Actualizado",
+        name: "Cliente Actualizado",
       });
 
     expect(res.status).toBe(400);
@@ -78,7 +78,7 @@ describe("PUT /clientes/:id", () => {
       .put("/clientes/asdasdad")
       .set("Authorization", `Bearer ${token}`)
       .send({
-        nombre: "Cliente Actualizado",
+        name: "Cliente Actualizado",
       });
 
     expect(res.status).toBe(400);
@@ -103,7 +103,7 @@ describe("PUT /clientes/:id", () => {
     const res = await request(app)
       .put(`/clientes/${cliente.id}`)
       .send({
-        nombre: "Cliente Actualizado",
+        name: "Cliente Actualizado",
       });
 
     expect(res.status).toBe(401);
@@ -115,7 +115,7 @@ describe("PUT /clientes/:id", () => {
       .put(`/clientes/${cliente.id}`)
       .set("Authorization", `Bearer token`)
       .send({
-        nombre: "Cliente Actualizado",
+        name: "Cliente Actualizado",
       });
 
     expect(res.status).toBe(401);

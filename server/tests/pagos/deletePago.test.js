@@ -14,7 +14,7 @@ const token = jwt.sign(
   {
     id: 1,
     email: "test@test.com",
-    rol: "USUARIO",
+    role: "USUARIO",
   },
   process.env.JWT_SECRET,
   { expiresIn: "24h" },
@@ -24,16 +24,16 @@ describe("DELETE /pagos/:id", () => {
   beforeAll(async () => {
     usuario = await prisma.usuario.create({
       data: {
-        nombre: "Usuario Test",
+        name: "Usuario Test",
         email: "test-pagos@test.com",
         password: "123456",
-        rol: "USUARIO",
+        role: "USUARIO",
       },
     });
 
     cliente = await prisma.cliente.create({
       data: {
-        nombre: "Cliente Test",
+        name: "Cliente Test",
         cedula: "40228583528",
         telefono: "8093930000",
         direccion: "Direccion Test",

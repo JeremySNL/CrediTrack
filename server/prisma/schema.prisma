@@ -13,16 +13,16 @@ datasource db {
 
 model Usuario {
   id        Int        @id @default(autoincrement())
-  nombre    String
+  name    String
   email     String     @unique
   password  String
-  rol Rol @default(USUARIO)
+  role Rol @default(USUARIO)
   prestamos Prestamo[]
 }
 
 model Cliente {
   id        Int        @id @default(autoincrement())
-  nombre    String
+  name    String
   cedula    String
   telefono  String
   direccion String
