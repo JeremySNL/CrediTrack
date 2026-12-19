@@ -1,25 +1,21 @@
 import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
-import jwt from "jsonwebtoken";
 import prisma from "../../src/prisma.js";
+import { createTestUser, deleteTestUser } from "../helpers.js";
 
 let client;
 
-const token = jwt.sign(
-  {
-    id: 1,
-    email: "test@test.com",
-    role: "USER",
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "24h" },
-);
+let user;
+let token;
 
 describe("PUT /clients/:id", () => {
   beforeAll(async () => {
+    ({ user, token } = await createTestUser());
+
     client = await prisma.client.create({
       data: {
+        userId: user.id,
         name: "Client Test",
         nationalId: "40228583528",
         phone: "8093930000",
@@ -123,12 +119,6 @@ describe("PUT /clients/:id", () => {
   });
 
   afterAll(async () => {
-    if (client) {
-      await prisma.client.delete({
-        where: {
-          id: client.id,
-        },
-      });
-    }
+    await deleteTestUser(user.id);
   });
 });

@@ -1,19 +1,20 @@
 import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
-import jwt from "jsonwebtoken";
+import { createTestUser, deleteTestUser } from "../helpers.js";
 
-const token = jwt.sign(
-  {
-    id: 1,
-    email: "test@test.com",
-    role: "USER",
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "24h" },
-);
+let user;
+let token;
 
 describe("GET /clients", () => {
+  beforeAll(async () => {
+    ({ user, token } = await createTestUser());
+  });
+
+  afterAll(async () => {
+    await deleteTestUser(user.id);
+  });
+
   it("should return all clients", async () => {
     const res = await request(app)
       .get("/clients")

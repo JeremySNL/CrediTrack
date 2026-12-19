@@ -1,22 +1,16 @@
 import "dotenv/config.js";
 import request from "supertest";
 import app from "../../src/app.js";
-import jwt from "jsonwebtoken";
-import prisma from "../../src/prisma.js";
+import { createTestUser, deleteTestUser } from "../helpers.js";
 
-let client;
-
-const token = jwt.sign(
-  {
-    id: 1,
-    email: "test@test.com",
-    rolee: "USER",
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "24h" },
-);
+let user;
+let token;
 
 describe("POST /clients", () => {
+  beforeAll(async () => {
+    ({ user, token } = await createTestUser());
+  });
+
   it("should create the client successfully", async () => {
     const data = {
       name: "Client Test",
@@ -29,8 +23,6 @@ describe("POST /clients", () => {
       .post("/clients")
       .set("Authorization", `Bearer ${token}`)
       .send(data);
-
-    client = res.body;
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject(data);
@@ -120,12 +112,6 @@ describe("POST /clients", () => {
   });
 
   afterAll(async () => {
-    if (client) {
-      await prisma.client.delete({
-        where: {
-          id: client.id,
-        },
-      });
-    }
+    await deleteTestUser(user.id);
   });
 });
