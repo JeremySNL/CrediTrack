@@ -12,12 +12,13 @@ datasource db {
 }
 
 model User {
-  id       Int    @id @default(autoincrement())
+  id       Int      @id @default(autoincrement())
   name     String
-  email    String @unique
+  email    String   @unique
   password String
-  role     Role   @default(USER)
+  role     Role     @default(USER)
   loans    Loan[]
+  clients  Client[]
 }
 
 model Client {
@@ -27,18 +28,23 @@ model Client {
   phone      String
   address    String
   loans      Loan[]
+
+  userId Int
+  user   User @relation(references: [id], fields: [userId])
+
+  @@unique([userId, nationalId])
 }
 
 model Loan {
-  id               Int           @id @default(autoincrement())
-  amount           Decimal
-  interestRate     Float
+  id               Int              @id @default(autoincrement())
+  amount           Decimal          @db.Decimal(12, 2)
+  interestRate     Decimal          @db.Decimal(5, 2)
   installmentCount Int
-  paymentFrequency String
+  paymentFrequency PaymentFrequency
   startDate        DateTime
   endDate          DateTime
   installments     Installment[]
-  status           LoanStatus    @default(ACTIVE)
+  status           LoanStatus       @default(ACTIVE)
 
   userId Int
   user   User @relation(references: [id], fields: [userId])
@@ -48,24 +54,49 @@ model Loan {
 }
 
 model Installment {
-  id            Int               @id @default(autoincrement())
-  amount        Decimal
-  paidAmount    Decimal
-  pendingAmount Decimal
-  status        InstallmentStatus @default(PENDING)
-  payments      Payment[]
+  id          Int                 @id @default(autoincrement())
+  number      Int
+  dueDate     DateTime
+  amount      Decimal             @db.Decimal(12, 2)
+  paidAmount  Decimal             @default(0) @db.Decimal(12, 2)
+  status      InstallmentStatus   @default(PENDING)
+  payments    Payment[]
+  allocations PaymentAllocation[]
 
   loanId Int
-  loan   Loan @relation(references: [id], fields: [loanId])
+  loan   Loan @relation(references: [id], fields: [loanId], onDelete: Cascade)
+
+  @@unique([loanId, number])
 }
 
 model Payment {
-  id     Int      @id @default(autoincrement())
-  amount Decimal
-  date   DateTime
+  id          Int                 @id @default(autoincrement())
+  amount      Decimal             @db.Decimal(12, 2)
+  date        DateTime            @default(now())
+  allocations PaymentAllocation[]
+
+  // Installment the payment was registered against; any excess flows to later installments
+  installmentId Int
+  installment   Installment @relation(references: [id], fields: [installmentId])
+}
+
+// How much of a payment was applied to each installment (needed to reverse a payment)
+model PaymentAllocation {
+  id     Int     @id @default(autoincrement())
+  amount Decimal @db.Decimal(12, 2)
+
+  paymentId Int
+  payment   Payment @relation(references: [id], fields: [paymentId], onDelete: Cascade)
 
   installmentId Int
   installment   Installment @relation(references: [id], fields: [installmentId])
+}
+
+enum PaymentFrequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
 }
 
 enum LoanStatus {
